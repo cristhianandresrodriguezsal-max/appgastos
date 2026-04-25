@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control Financiero Pro - Nube</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap');
+        body { 
+            font-family: 'Outfit', sans-serif; 
+            -webkit-tap-highlight-color: transparent; 
+        }
+        .view { animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(10px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+        input, select, button { font-size: 16px !important; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 pb-28">
+
+    <header class="bg-indigo-600 text-white p-5 shadow-lg sticky top-0 z-50 rounded-b-[2rem]">
+        <div class="max-w-lg mx-auto flex justify-between items-center">
+            <div>
+                <h1 class="text-xl font-black tracking-tight">MI NEGOCIO PRO</h1>
+                <p id="user-status" class="text-[9px] opacity-70 font-mono tracking-widest uppercase">Sincronizando...</p>
+            </div>
+            <div class="text-right">
+                <p class="text-[10px] opacity-80 uppercase font-bold text-indigo-200">Utilidad Neta</p>
+                <p id="utility-header" class="text-2xl font-black text-emerald-300 leading-none">$0</p>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-lg mx-auto px-4 mt-6">
+
+        <!-- DASHBOARD -->
+        <section id="view-dashboard" class="view space-y-6">
+            <div class="grid grid-cols-2 gap-3">
+                <div class="bg-white p-4 rounded-[1.5rem] shadow-sm border border-slate-100">
+                    <i class="fas fa-university text-indigo-500 mb-2"></i>
+                    <p class="text-[10px] text-slate-400 font-bold uppercase">Ingreso Real</p>
+                    <p id="stat-total-income" class="text-lg font-black text-slate-800">$0</p>
+                </div>
+                <div class="bg-white p-4 rounded-[1.5rem] shadow-sm border border-slate-100">
+                    <i class="fas fa-tags text-orange-500 mb-2"></i>
+                    <p class="text-[10px] text-slate-400 font-bold uppercase">Costo Mercancía</p>
+                    <p id="stat-total-cost" class="text-lg font-black text-slate-800">$0</p>
+                </div>
+            </div>
+
+            <div class="bg-indigo-900 text-white p-5 rounded-[2rem] shadow-xl relative overflow-hidden">
+                <div class="relative z-10">
+                    <p class="text-[10px] opacity-70 font-bold uppercase mb-1">Efectivo Disponible</p>
+                    <p id="stat-net-profit" class="text-3xl font-black mb-1">$0</p>
+                    <p class="text-[10px] opacity-60">Gastos del día: <span id="stat-total-expenses" class="font-bold">$0</span></p>
+                </div>
+                <i class="fas fa-chart-line absolute -right-4 -bottom-4 text-8xl opacity-10 rotate-12"></i>
+            </div>
+
+            <div class="bg-white rounded-[1.5rem] shadow-sm p-5 border border-slate-100">
+                <h3 class="font-black text-xs mb-4 flex items-center uppercase tracking-wider text-slate-500">
+                    <span class="w-2 h-2 bg-orange-400 rounded-full mr-2 animate-pulse"></span> Por Cobrar (Pendientes)
+                </h3>
+                <div id="pending-list-preview" class="space-y-1">
+                    <!-- Dinámico -->
+                </div>
+            </div>
+        </section>
+
+        <!-- VENTAS -->
+        <section id="view-sales" class="view hidden space-y-4">
+            <h2 class="text-2xl font-black text-slate-800">Nueva Venta</h2>
+            <form id="form-sale" class="bg-white p-6 rounded-[2rem] shadow-sm space-y-4 border border-slate-100">
+                <input type="text" id="sale-product" required placeholder="Producto" class="w-full p-4 bg-slate-50 border-none rounded-2xl focus:ring-2 focus:ring-indigo-500 outline-none font-semibold">
+                <div class="grid grid-cols-2 gap-4">
+                    <input type="number" id="sale-price" required placeholder="Venta $" class="w-full p-4 bg-slate-50 border-none rounded-2xl outline-none font-semibold">
+                    <input type="number" id="sale-cost" required placeholder="Costo $" class="w-full p-4 bg-slate-50 border-none rounded-2xl outline-none font-semibold">
+                </div>
+                <button type="submit" class="w-full bg-indigo-600 text-white font-black py-5 rounded-2xl shadow-lg active:scale-95 transition-all uppercase tracking-widest text-sm">
+                    Guardar Venta
+                </button>
+            </form>
+            <div id="full-sales-list" class="mt-4"></div>
+        </section>
+
+        <!-- BANCO -->
+        <section id="view-income" class="view hidden space-y-4">
+            <h2 class="text-2xl font-black text-slate-800">Cerrar Caja (Banco)</h2>
+            <div id="income-pending-selector"></div>
+            <form id="form-income" class="bg-white p-6 rounded-[2rem] shadow-lg space-y-4 border border-slate-100 mt-6 hidden">
+                <label class="block text-[10px] font-black text-slate-400 uppercase ml-2">Monto que llegó a tu cuenta</label>
+                <input type="number" id="income-amount" required placeholder="Lo que entró neto" class="w-full p-4 bg-slate-50 border-none rounded-2xl outline-none font-bold text-xl text-emerald-600">
+                <button type="submit" class="w-full bg-emerald-500 text-white font-black py-5 rounded-2xl shadow-lg active:scale-95 transition-all uppercase tracking-widest text-sm">
+                    Registrar Cobro Real
+                </button>
+            </form>
+        </section>
+
+        <!-- GASTOS -->
+        <section id="view-expenses" class="view hidden space-y-4">
+            <h2 class="text-2xl font-black text-slate-800">Gastos del Día</h2>
+            <form id="form-expense" class="bg-white p-6 rounded-[2rem] shadow-sm space-y-4 border border-slate-100">
+                <input type="text" id="exp-desc" required placeholder="Ej: Pago Domicilio" class="w-full p-4 bg-slate-50 border-none rounded-2xl outline-none font-semibold">
+                <input type="number" id="exp-amount" required placeholder="Monto $" class="w-full p-4 bg-slate-50 border-none rounded-2xl outline-none font-semibold">
+                <button type="submit" class="w-full bg-rose-500 text-white font-black py-5 rounded-2xl shadow-lg active:scale-95 transition-all uppercase tracking-widest text-sm">
+                    Guardar Gasto
+                </button>
+            </form>
+            <div id="expenses-list" class="mt-4"></div>
+        </section>
+
+    </main>
+
+    <!-- NAVEGACIÓN INFERIOR -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-md border-t border-slate-100 flex justify-around p-3 pb-6 shadow-2xl max-w-lg mx-auto rounded-t-[2.5rem] z-50">
+        <button onclick="showView('dashboard')" id="nav-dashboard" class="nav-btn flex flex-col items-center p-2 text-indigo-600">
+            <i class="fas fa-home text-xl"></i>
+            <span class="text-[9px] font-black mt-1 uppercase">Inicio</span>
+        </button>
+        <button onclick="showView('sales')" id="nav-sales" class="nav-btn flex flex-col items-center p-2 text-slate-400">
+            <i class="fas fa-shopping-bag text-xl"></i>
+            <span class="text-[9px] font-black mt-1 uppercase">Ventas</span>
+        </button>
+        <button onclick="showView('income')" id="nav-income" class="nav-btn flex flex-col items-center p-2 text-slate-400">
+            <i class="fas fa-university text-xl"></i>
+            <span class="text-[9px] font-black mt-1 uppercase">Cobros</span>
+        </button>
+        <button onclick="showView('expenses')" id="nav-expenses" class="nav-btn flex flex-col items-center p-2 text-slate-400">
+            <i class="fas fa-motorcycle text-xl"></i>
+            <span class="text-[9px] font-black mt-1 uppercase">Gastos</span>
+        </button>
+    </nav>
+
+    <div id="toast" class="fixed bottom-32 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-8 py-3 rounded-full text-xs font-black shadow-2xl transition-opacity opacity-0 pointer-events-none z-[100] uppercase tracking-widest"></div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // CONFIGURACIÓN (Inyectada por el entorno)
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'mi-gestion-v1';
+
+        // ESTADO
+        let state = {
+            sales: [],
+            incomes: [],
+            expenses: []
+        };
+        let user = null;
+
+        // 1. INICIAR SESIÓN
+        async function init() {
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                await signInWithCustomToken(auth, __initial_auth_token);
+            } else {
+                await signInAnonymously(auth);
+            }
+        }
+
+        onAuthStateChanged(auth, (u) => {
+            if (u) {
+                user = u;
+                document.getElementById('user-status').innerText = `ID: ${u.uid.substring(0,6)}`;
+                syncData();
+            }
+        });
+
+        // 2. SINCRONIZAR CON FIRESTORE
+        function syncData() {
+            if (!user) return;
+            // Usamos un documento único por usuario para guardar el estado completo de forma simple
+            const docRef = doc(db, 'artifacts', appId, 'users', user.uid, 'config', 'state');
+            
+            onSnapshot(docRef, (snap) => {
+                if (snap.exists()) {
+                    state = snap.data();
+                    renderAll();
+                } else {
+                    // Si el doc no existe, intentar cargar de local o iniciar vacío
+                    const localData = localStorage.getItem('backup_negocio');
+                    if (localData) {
+                        state = JSON.parse(localData);
+                        saveToCloud();
+                    }
+                }
+            }, (err) => console.error("Error sync:", err));
+        }
+
+        async function saveToCloud() {
+            if (!user) return;
+            const docRef = doc(db, 'artifacts', appId, 'users', user.uid, 'config', 'state');
+            try {
+                await setDoc(docRef, state);
+                localStorage.setItem('backup_negocio', JSON.stringify(state));
+            } catch (e) {
+                console.error("Error saving:", e);
+            }
+        }
+
+        // 3. UI Y LOGICA
+        window.showView = (id) => {
+            document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
+            document.getElementById(`view-${id}`).classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.replace('text-indigo-600', 'text-slate-400'));
+            document.getElementById(`nav-${id}`).classList.replace('text-slate-400', 'text-indigo-600');
+            window.scrollTo(0,0);
+        };
+
+        window.addSale = async (e) => {
+            e.preventDefault();
+            state.sales.push({
+                id: Date.now(),
+                product: document.getElementById('sale-product').value,
+                price: parseFloat(document.getElementById('sale-price').value),
+                cost: parseFloat(document.getElementById('sale-cost').value),
+                status: 'pending',
+                date: new Date().toLocaleDateString()
+            });
+            e.target.reset();
+            await saveToCloud();
+            showToast("Venta registrada");
+        };
+
+        window.addIncome = async (e) => {
+            e.preventDefault();
+            const checked = document.querySelectorAll('.sale-checkbox:checked');
+            const ids = Array.from(checked).map(c => parseInt(c.value));
+            const amount = parseFloat(document.getElementById('income-amount').value);
+
+            if (!ids.length) return alert("Selecciona ventas");
+
+            state.incomes.push({ id: Date.now(), amount, date: new Date().toLocaleDateString(), relatedSales: ids });
+            state.sales.forEach(s => { if(ids.includes(s.id)) s.status = 'collected'; });
+            
+            e.target.reset();
+            await saveToCloud();
+            showToast("Conciliación exitosa");
+            showView('dashboard');
+        };
+
+        window.addExpense = async (e) => {
+            e.preventDefault();
+            state.expenses.push({
+                id: Date.now(),
+                desc: document.getElementById('exp-desc').value,
+                amount: parseFloat(document.getElementById('exp-amount').value),
+                date: new Date().toLocaleDateString()
+            });
+            e.target.reset();
+            await saveToCloud();
+            showToast("Gasto registrado");
+        };
+
+        window.deleteItem = async (type, id) => {
+            if(!confirm("¿Eliminar registro?")) return;
+            state[type] = state[type].filter(i => i.id !== id);
+            await saveToCloud();
+        };
+
+        function renderAll() {
+            // Dashboard stats
+            const incomeReal = state.incomes.reduce((a, b) => a + b.amount, 0);
+            const collectedSales = state.sales.filter(s => s.status === 'collected');
+            const totalCost = collectedSales.reduce((a, b) => a + b.cost, 0);
+            const totalExp = state.expenses.reduce((a, b) => a + b.amount, 0);
+            const profit = incomeReal - totalCost - totalExp;
+
+            document.getElementById('stat-total-income').innerText = `$${incomeReal.toLocaleString()}`;
+            document.getElementById('stat-total-cost').innerText = `$
